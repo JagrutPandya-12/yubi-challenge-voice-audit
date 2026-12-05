@@ -2,7 +2,7 @@
 **Candidate Name:** Jagrut Pandya
 **Institution & Roll Identifier:** Vellore Institute of Technology, Vellore | 23BCT0246
 **GitHub Repository Link:** https://github.com/JagrutPandya-12/yubi-challenge-voice-audit
-**Target Commit Hash:** See submission email
+**Target Commit Hash:** 125cfae1334032ddd6d58788dd99c10e79c4f0e8
 
 ## 1. Problem Definition
 An agent makes ~100k collections calls a day. One threatening, out-of-hours or privacy-leaking call is an RBI compliance incident, so sampling 2% isn't enough. Every call must be audited with evidence, and uncertainty or failure must never pass silently.
