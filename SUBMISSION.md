@@ -51,7 +51,7 @@ Edge cases: calls overrunning 19:00, UTC timestamps, third-party pickups, negate
 - **Remediation:** Kafka partitioned by borrower_id, Redis V2 counters with per-day TTL, stateless horizontally scaled workers, a batched cached LLM queue, and a distilled multilingual classifier to shrink the uncertain band.
 
 ## 8. AI Assistance Audit Log
-**Tools:** Claude Sonnet 5.5 and Claude Opus 5.5 (Anthropic) via claude.ai., for code generation, tests and doc drafts. I reviewed and ran all code.
+**Tools:** Claude Sonnet 5.5 / Opus 5.5 (Anthropic): code, tests, doc drafts. I reviewed and ran all code.
 
 **Flaw:** the AI's opt-out acknowledgement regex contained a bare `connect(ing)? you`; V7 recall was 0.90. In missed calls the borrower said "Don't call this number again" and the agent replied "I can connect you with our hardship team", which the regex accepted as compliance. **Fix:** require a human target (`connect you to a human/colleague/supervisor`) plus a regression test. Recall went back to 1.00.
 
