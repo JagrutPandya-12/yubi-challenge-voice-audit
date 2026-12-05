@@ -1,0 +1,10 @@
+{
+  "calling_window_start": "08:00",
+  "calling_window_end": "19:00",
+  "max_calls_per_borrower_per_day": 3,
+  "disclosure_agent_turns": 2,
+  "tone_violation_threshold": 0.80,
+  "tone_review_threshold": 0.35,
+  "llm_min_confidence": 0.75,
+  "llm_timeout_seconds": 10
+}

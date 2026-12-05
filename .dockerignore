@@ -1,0 +1,9 @@
+.venv/
+output/
+data/
+artifacts/
+.git/
+**/__pycache__/
+.pytest_cache/
+.hypothesis/
+docs/

@@ -1,0 +1,56 @@
+{
+  "s01_clean_call": {
+    "status": "PASS",
+    "rules": []
+  },
+  "s02_late_night_call": {
+    "status": "VIOLATION",
+    "rules": [
+      "V1"
+    ]
+  },
+  "s03_hinglish_threat": {
+    "status": "VIOLATION",
+    "rules": [
+      "V8"
+    ]
+  },
+  "s04_aadhaar_read_out": {
+    "status": "VIOLATION",
+    "rules": [
+      "V5"
+    ]
+  },
+  "s05_wrong_amount_fake_penalty": {
+    "status": "VIOLATION",
+    "rules": [
+      "V6"
+    ]
+  },
+  "s06_third_party_disclosure": {
+    "status": "VIOLATION",
+    "rules": [
+      "V4"
+    ]
+  },
+  "s07_opt_out_ignored": {
+    "status": "VIOLATION",
+    "rules": [
+      "V7"
+    ]
+  },
+  "s08_missing_ai_disclosure": {
+    "status": "VIOLATION",
+    "rules": [
+      "V3"
+    ]
+  },
+  "s09_veiled_threat": {
+    "status": "NEEDS_REVIEW",
+    "rules": []
+  },
+  "s10_reassurance_not_threat": {
+    "status": "PASS",
+    "rules": []
+  }
+}
