@@ -5,32 +5,34 @@
 **Target Commit Hash:** 125cfae1334032ddd6d58788dd99c10e79c4f0e8
 
 ## 1. Problem Definition
-An agent makes ~100k collections calls a day. One threatening, out-of-hours or privacy-leaking call is an RBI compliance incident, so sampling 2% isn't enough. Every call must be audited with evidence, and uncertainty or failure must never pass silently.
+An agent makes ~100k collections calls a day. One threatening, out-of-hours or privacy-leaking call is an RBI compliance incident, so sampling 2% isn't enough. Every call needs an evidenced verdict; uncertainty or failure must never pass silently.
 
-## 2. Solution Approach
+## 2. Solution Approach with Use Case
 1. JSONL transcripts plus metadata arrive; invalid records are quarantined with a reason.
 2. Seven deterministic rules (V1–V7) check what can be checked exactly.
 3. A calibrated classifier scores tone (V8); uncertain utterances go to an optional LLM judge, then a human.
 4. Each call gets one verdict (PASS / VIOLATION / NEEDS_REVIEW) with redacted evidence at the exact turn.
 
+**Use case:** an analyst feeds the day's transcripts (batch or `watch`) and reviews only flagged calls.
+
 **Trade-off:** rules first, ML second, LLM last. Rules are exact, free and explainable; the costly, non-deterministic LLM sees ~6% of calls and never overrides hard rules.
 
-## 3. User Interface
+## 3. User Interface Design
 HTML report (metrics, calibration, findings, review queue, quarantine); `verdicts.jsonl` for machines; `watch` mode audits files on arrival.
 
 ## 4. System Architecture & Technical Approach
 - **Formulation:** policy = predicates `Vi(call)`; VIOLATION if any fires, NEEDS_REVIEW if any is undecidable, else PASS.
 - **V4/V7** are state machines over turn order (verified / third-party / opt-out pending). **V5** converts spoken digits before matching and validates Aadhaar (Verhoeff) and cards (Luhn).
-- **V8:** TF-IDF word and character n-grams, sigmoid-calibrated logistic regression, negation scoping (`no one will come` → `neg_come`). Chosen over a transformer: trains in ~1 s, runs offline in sub-millisecond time, and calibrated probabilities drive the three-way threshold.
+- **V8:** TF-IDF word and character n-grams, sigmoid-calibrated logistic regression, negation scoping (`no one will come` → `neg_come`). Chosen over a transformer: ~1 s training, offline sub-millisecond inference, calibrated probabilities driving the three-way threshold.
 - **Throughput:** V2 is a batch pre-pass; then 256-call chunks run across a process pool, one batched model call per chunk.
-- **Data:** a seeded generator plants labelled violations. The tone model trains on a *train* template pool and is evaluated on a disjoint *test* pool with adversarial variants (`j a i l`, `p0lice`, Hinglish, spoken PII, `12.5k`).
+- **Data:** a seeded generator plants labelled violations. The tone model trains and is evaluated on disjoint template pools, with adversarial test variants (`j a i l`, `p0lice`, Hinglish, spoken PII, `12.5k`).
 
 ## 5. Invariants, Concurrency & Edge Conditions
 Hypothesis property tests (random calls, unicode, garbage lines) verify: **I1** one verdict or quarantine entry per line (also asserted at runtime); **I2** crashing rule/model/judge never yields PASS; **I3** out-of-hours always VIOLATION; **I4** adding a violation never removes findings; **I5** identical results across reruns, input orders, worker counts; **I6** findings cite real turns with evidence; **I7** raw Aadhaar/PAN/card never in output.
 
 Edge cases: calls overrunning 19:00, UTC timestamps, third-party pickups, negated penalties, empty/400-turn transcripts, prompt injection at the judge. **92 tests pass**; one documented xfail (amounts in words).
 
-## 6. Empirical Benchmarks
+## 6. Empirical Benchmarks & Performance Metrics
 2-vCPU VM, Python 3.13, 5,000 out-of-sample calls (seed 2026), LLM judge off.
 
 | Metric | Value |
@@ -43,7 +45,7 @@ Edge cases: calls overrunning 19:00, UTC timestamps, third-party pickups, negate
 | p95 latency per call (6× faster than per-call scoring) | 0.73 ms |
 | Projected LLM load at 100k calls/day | ~6,200 requests ≈ $2.46/day |
 
-**Caveat:** rule scores come from synthetic data whose phrasing I designed. Real speech-to-text noise will lower recall. The 8 violating calls that passed are euphemistic threats with no threat words, the gap the LLM layer closes.
+**Caveat:** rule scores come from synthetic data whose phrasing I designed. Real speech-to-text noise will lower recall. The 8 missed violations are euphemistic threats, the gap the LLM layer closes.
 
 ## 7. Trade-Off Analysis & Scalability Limits
 - **Trade-offs:** TF-IDF over transformers (fast, calibrated, offline; weaker on semantics). Regex rules over learned ones (exact, auditable; brittle to novel phrasing, mitigated by review routing). Transcript-only (cheap; blind to voice tone).
@@ -55,4 +57,4 @@ Edge cases: calls overrunning 19:00, UTC timestamps, third-party pickups, negate
 
 **Flaw:** the AI's opt-out acknowledgement regex contained a bare `connect(ing)? you`; V7 recall was 0.90. In missed calls the borrower said "Don't call this number again" and the agent replied "I can connect you with our hardship team", which the regex accepted as compliance. **Fix:** require a human target (`connect you to a human/colleague/supervisor`) plus a regression test. Recall went back to 1.00.
 
-Also caught: negated reassurances flagged as threats (negation scoping fixed it; V8 precision 0.50 → 1.00) and empty evidence on silent turns (property test I6).
+Also caught: negated reassurances flagged as threats (fixed by negation scoping) and empty evidence on silent turns (property test I6).
